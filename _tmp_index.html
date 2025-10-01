@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skillset Directory</title>
+    <script src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        function App() {
+          const [searchTerm, setSearchTerm] = React.useState('');
+          const [selectedNode, setSelectedNode] = React.useState(null);
+
+          const skillsets = {
+            "Mosaiq Apps": ["Charles Soukhathivong", "Beatrice Belanger", "Elisa Alexander"],
+            "Mosaiq 3.X": ["David Taylor", "Rebekkah Vath", "Theresa Reber"],
+            "Mosaiq Tech": ["Richard Cole", "William Kumah", "Alex Madrigal", "David Taylor", "Joe Burchette", "Miguel Cerda", "Tom Cornwall", "David Morey"],
+            "MedOnc": ["Stephanie Wick", "Kelly Olson", "Elisa Alexander"],
+            "ESI": ["Narcissa Rowland", "Greg Lettich", "Ana Sanchez", "Stephanie Wick"],
+            "Mq Billing Product": ["Elisa Alexander", "Beatrice Belanger", "Daedre Schaegh"],
+            "MOA": ["Charles Soukhathivong", "Miguel Cerda", "Jeremy Olson", "Daedre Schaegh", "Mike Cole", "Nick Tolstoy", "Kelly Olson"],
+            "MOA Compliance": ["Stephanie Wick", "Narcissa Rowland", "Kellee Clark", "Mike Reiter"],
+            "MU/MipsMacra/ROAPM/21Mod": ["Stephanie Wick", "Narcissa Rowland", "Mike Reiter", "Kellee Clark", "Lauren Fordham"],
+            "Smart View": ["Charles Soukhathivong", "Beatrice Belanger", "Elisa Alexander"],
+            "Smart Flow": ["David Taylor", "Rebekkah Vath", "Theresa Reber"],
+            "MqVoice&Assist": ["Richard Cole", "William Kumah"],
+            "MqTeleport": ["Alex Madrigal", "Joe Burchette"],
+            "Clinical Apps": ["Miguel Cerda", "David Morey"],
+            "Kaiku Support Team": ["Jeremy Olson", "Joe Estrada"],
+            "Aqua": ["Nathan Drake", "Tom Cornwall"],
+            "DosiSoft": ["Mide Damole", "Shannon Krumick"],
+            "MDD": ["Rick Sherer", "David Taylor"],
+            "Unity": ["Rick Cole", "Richard Cole"],
+            "Crystal": ["Mide Damole", "Shannon Krumick"],
+            "Monaco Tech": ["Miguel Cerda", "Richard Cole", "William Kumah", "Joseph Burchette"],
+            "Proknow": ["Rick Sherer"],
+            "Exam Card, DPPC": ["David Taylor"],
+            "Harmony": ["Rick Cole"]
+          };
+
+          const getInitials = (name) => {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+          };
+
+          const getColorForSkill = (skill) => {
+            const colors = ['#4C78A8', '#F58518', '#E45756', '#72B7B2', '#54A24B', '#EECA3B', '#B279A2', '#FF9DA6'];
+            const hash = skill.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            return colors[hash % colors.length];
+          };
+
+          // Filter skills and people based on search
+          const filteredData = Object.entries(skillsets).filter(([skill, people]) => {
+            const searchLower = searchTerm.toLowerCase();
+            return skill.toLowerCase().includes(searchLower) || 
+                   people.some(p => p.toLowerCase().includes(searchLower));
+          });
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
+              <div className="max-w-full mx-auto">
+                {/* Header */}
+                <div className="text-center mb-4">
+                  <h1 className="text-4xl font-bold text-gray-800 mb-2">
+                    <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                      Skillset Network
+                    </span>
+                  </h1>
+                  <p className="text-gray-600">Interactive skill and expert mapping</p>
+                </div>
+
+                {/* Search */}
+                <div className="mb-4">
+                  <div className="relative max-w-xl mx-auto">
+                    <input
+                      type="text"
+                      placeholder="Search by skill or person..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-full px-5 py-3 rounded-full border-2 border-gray-200 focus:border-blue-500 focus:outline-none shadow-lg"
+                    />
+                    <div className="absolute right-4 top-3 text-gray-400">
+                      <i className="fas fa-search"></i>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Legend */}
+                <div className="flex justify-center gap-6 mb-4 text-xs">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded bg-blue-500"></div>
+                    <span className="text-gray-600 font-medium">Skills</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-purple-500"></div>
+                    <span className="text-gray-600 font-medium">People</span>
+                  </div>
+                </div>
+
+                {/* Compact Network Graph */}
+                <div className="bg-white rounded-2xl shadow-2xl p-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {filteredData.map(([skill, people]) => (
+                      <div 
+                        key={skill} 
+                        className="border border-gray-200 rounded-xl p-3 hover:shadow-lg transition-shadow bg-gradient-to-br from-white to-gray-50"
+                      >
+                        {/* Skill Header */}
+                        <div
+                          className="px-3 py-2 rounded-lg shadow-md font-bold text-white text-center cursor-pointer hover:scale-102 transition-transform mb-3"
+                          style={{ backgroundColor: getColorForSkill(skill) }}
+                          onClick={() => setSelectedNode(selectedNode === skill ? null : skill)}
+                        >
+                          <div className="text-xs opacity-90 mb-1">
+                            <i className="fas fa-laptop-code mr-1"></i>
+                            SKILL
+                          </div>
+                          <div className="text-sm leading-tight">{skill}</div>
+                          <div className="text-xs opacity-90 mt-1">
+                            {people.length} {people.length === 1 ? 'expert' : 'experts'}
+                          </div>
+                        </div>
+
+                        {/* People Grid */}
+                        <div className="grid grid-cols-2 gap-2">
+                          {people.length > 0 ? (
+                            people.map((person, idx) => (
+                              <div
+                                key={idx}
+                                className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg p-2 shadow hover:shadow-md transition-all cursor-pointer hover:scale-105 flex items-center gap-2"
+                                onClick={() => setSelectedNode(selectedNode === person ? null : person)}
+                              >
+                                <div className="w-8 h-8 bg-white bg-opacity-30 rounded-full flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                                  {getInitials(person)}
+                                </div>
+                                <div className="text-white text-xs font-semibold leading-tight overflow-hidden">
+                                  {person}
+                                </div>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="col-span-2 text-center py-2 text-gray-400 italic text-xs">
+                              <i className="fas fa-user-slash mr-1"></i>
+                              No experts
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {filteredData.length === 0 && (
+                    <div className="text-center py-12">
+                      <i className="fas fa-search text-5xl text-gray-300 mb-3"></i>
+                      <p className="text-lg text-gray-500">No results found for "{searchTerm}"</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Info Panel */}
+                {selectedNode && (
+                  <div className="mt-4 bg-white rounded-xl shadow-xl p-4 border-2 border-blue-200">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h3 className="text-xl font-bold text-gray-800 mb-1">
+                          <i className="fas fa-info-circle text-blue-500 mr-2"></i>
+                          {selectedNode}
+                        </h3>
+                        <p className="text-gray-600 text-sm">
+                          {Object.keys(skillsets).includes(selectedNode) 
+                            ? `This skill has ${skillsets[selectedNode].length} expert(s) available`
+                            : 'Expert in multiple domains'}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setSelectedNode(null)}
+                        className="text-gray-400 hover:text-gray-600 text-xl"
+                      >
+                        <i className="fas fa-times"></i>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
